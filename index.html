@@ -43,6 +43,11 @@
       } catch (e) {
         console.log("Could not auto-load public key:", e);
       }
+
+      // Auto-verify if token is present in URL
+      if (document.getElementById("token").value) {
+        verifyJWT();
+      }
     });
   </script>
 </head>
