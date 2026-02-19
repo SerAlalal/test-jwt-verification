@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <title>JWT Verifier</title>
+  <script type="module">
+    import { jwtVerify, importSPKI } from "https://cdn.jsdelivr.net/npm/jose@5/+esm";
+
+    window.verifyJWT = async function () {
+      const token = document.getElementById("token").value.trim();
+      const publicKeyPEM = document.getElementById("pubkey").value.trim();
+      const resultDiv = document.getElementById("result");
+
+      try {
+        const alg = JSON.parse(atob(token.split('.')[0])).alg;
+        const publicKey = await importSPKI(publicKeyPEM, alg);
+
+        const { payload } = await jwtVerify(token, publicKey);
+
+        resultDiv.innerHTML = "✅ VALID<br><pre>" + JSON.stringify(payload, null, 2) + "</pre>";
+        resultDiv.style.color = "green";
+      } catch (e) {
+        resultDiv.innerHTML = "❌ INVALID<br>" + e.message;
+        resultDiv.style.color = "red";
+      }
+    };
+
+    // Auto-load token from URL
+    const params = new URLSearchParams(window.location.search);
+    const token = params.get("token");
+    if (token) {
+      window.addEventListener("DOMContentLoaded", () => {
+        document.getElementById("token").value = token;
+      });
+    }
+  </script>
+</head>
+<body>
+  <h2>JWT Verifier</h2>
+
+  <label>JWT Token:</label><br>
+  <textarea id="token" rows="6" style="width:100%"></textarea><br><br>
+
+  <label>Public Key (PEM format):</label><br>
+  <textarea id="pubkey" rows="8" style="width:100%"></textarea><br><br>
+
+  <button onclick="verifyJWT()">Verify</button>
+
+  <div id="result" style="margin-top:20px;font-weight:bold;"></div>
+</body>
+</html>
