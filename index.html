@@ -25,14 +25,25 @@
       }
     };
 
-    // Auto-load token from URL
-    const params = new URLSearchParams(window.location.search);
-    const token = params.get("token");
-    if (token) {
-      window.addEventListener("DOMContentLoaded", () => {
+    // Auto-load token from URL and public key
+    window.addEventListener("DOMContentLoaded", async () => {
+      const params = new URLSearchParams(window.location.search);
+      const token = params.get("token");
+      if (token) {
         document.getElementById("token").value = token;
-      });
-    }
+      }
+
+      // Auto-load public key from file
+      try {
+        const response = await fetch("public-key.pem");
+        if (response.ok) {
+          const pubkey = await response.text();
+          document.getElementById("pubkey").value = pubkey.trim();
+        }
+      } catch (e) {
+        console.log("Could not auto-load public key:", e);
+      }
+    });
   </script>
 </head>
 <body>
